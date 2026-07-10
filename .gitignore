@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+models/
+data/
+*.wav
+configs/google_credentials.json
+configs/google_token.json
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
