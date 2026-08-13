@@ -1,64 +1,39 @@
 # SDM Hospital AI Receptionist
 
-An AI-powered hospital receptionist that handles **voice calls**, **text chat**, and **appointment scheduling** — built with a local LLM stack (no cloud API keys required).
+> **A real-time, fully local AI hospital receptionist for voice and text interactions, appointment workflows, doctor discovery, and hospital FAQs.**
 
-Patients can speak naturally to book appointments, get doctor recommendations by symptoms, look up departments, and ask hospital FAQs. Staff manage doctors, availability, and view call analytics through a protected admin portal.
+Built with **Python, FastAPI, LangGraph, LiveKit, Ollama, Faster-Whisper, and Kokoro TTS**, the system combines agentic workflows with real-time speech processing to simulate an end-to-end healthcare reception experience.
 
-## Features
+### 🎥 Demo
 
-- **Real-time voice calls** — browser-based voice via [LiveKit](https://livekit.io) WebRTC with local STT, LLM, and TTS
-- **Text chat** — LangGraph agent over REST (`POST /api/v1/chat`)
-- **Appointment management** — 30-minute slot booking, reschedule, and cancel with confirmation IDs
-- **Symptom-based routing** — recommends the right specialist from described symptoms
-- **Hospital catalog** — doctors, departments, and FAQ backed by SQLite + JSON
-- **Admin dashboard** — JWT-protected portal for CRUD, slot views, and call/session logs
-- **Fully local AI** — Ollama (Qwen), Faster-Whisper, and Kokoro-82M run on your machine
+[▶️ Watch the demo on Google Drive](https://drive.google.com/file/d/1Nbf1nmnXEV7skZ15PKWoGy1BuSqucK0e/view?usp=drive_link)
 
-## Architecture
+### ✨ What it can do
 
-```mermaid
-flowchart LR
-    subgraph Client
-        Vue["Vue 3 Frontend"]
-        LKClient["livekit-client"]
-    end
+| Capability | Description |
+|---|---|
+| 🎙️ **Voice AI** | Real-time browser voice conversations over WebRTC |
+| 💬 **Text Chat** | LangGraph agent exposed through REST APIs |
+| 🩺 **Doctor Discovery** | Recommend specialists from patient symptoms |
+| 📅 **Appointments** | Book, reschedule, and cancel appointments |
+| 🏥 **Hospital Knowledge** | Search doctors, departments, and FAQs |
+| 🔊 **Speech Pipeline** | VAD → STT → LLM → TTS |
+| 🤖 **Local AI** | Ollama, Faster-Whisper, and Kokoro — no cloud AI API keys |
+| 🔐 **Admin Portal** | JWT-protected management and call/session analytics |
 
-    subgraph Infra
-        LKServer["LiveKit Server Docker"]
-    end
+### 🧠 Core AI Flow
 
-    subgraph Backend
-        REST["FastAPI REST + token API"]
-        Worker["LiveKit Agent Worker"]
-    end
+**Voice:**  
+`Patient → LiveKit → Silero VAD → Faster-Whisper → Ollama/Qwen → Tools → Kokoro TTS → Patient`
 
-    subgraph AI["Local Models"]
-        Ollama["Ollama / Qwen 2.5"]
-        Whisper["Faster-Whisper"]
-        Kokoro["Kokoro-82M TTS"]
-    end
+**Text:**  
+`Patient → FastAPI → LangGraph Agent → Tools → Ollama/Qwen → Response`
 
-    subgraph Data
-        Catalog["catalog.db"]
-        Appts["appointments.db"]
-        FAQ["hospital_faq.json"]
-    end
+### 🏗️ Architecture
 
-    Vue --> LKClient
-    Vue --> REST
-    LKClient -->|"WebRTC"| LKServer
-    REST -->|"POST /livekit/token"| LKClient
-    Worker --> LKServer
-    Worker --> Whisper
-    Worker --> Ollama
-    Worker --> Kokoro
-    REST -->|"POST /chat"| Ollama
-    Worker --> Catalog
-    Worker --> Appts
-    Worker --> FAQ
 ```
 
-**Voice call flow:** Browser fetches a LiveKit token → joins a WebRTC room → agent worker connects → Silero VAD → Whisper STT → Ollama LLM (with tool calls) → Kokoro TTS → audio streams back over WebRTC. Transcripts appear via LiveKit transcription events.
+### Voice call flow Browser fetches a LiveKit token → joins a WebRTC room → agent worker connects → Silero VAD → Whisper STT → Ollama LLM (with tool calls) → Kokoro TTS → audio streams back over WebRTC. Transcripts appear via LiveKit transcription events.
 
 ## Tech stack
 
