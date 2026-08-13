@@ -399,6 +399,3 @@ cd frontend && npm run build
 cd frontend && npm run preview
 ```
 
-## License
-
-Add your license here.
